@@ -1,0 +1,1 @@
+* [View class](https://github.com/vantuz-subhuman/whakamatautau-util/blob/master/src/main/java/org/whaka/util/DoubleMath.java)
