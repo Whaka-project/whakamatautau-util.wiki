@@ -11,7 +11,7 @@ Framework provides it's own implementation of various asserts, and also supports
 
 -----
 
-### <span title="Club">Patu</span
+### <span title="Club">Patu</span>
 [<img src="http://i.imgur.com/iMD8FDd.jpg" alt="Patu" width="600">](https://en.wikipedia.org/wiki/Patu)
 
 [AssertBuilder.java]: https://github.com/vantuz-subhuman/whakamatautau-util/blob/master/src/main/java/org/whaka/asserts/builder/AssertBuilder.java "source: AssertBuilder.java"
