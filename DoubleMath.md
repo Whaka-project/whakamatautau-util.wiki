@@ -46,6 +46,10 @@ These methods are not made to accept nulls, for comparing a `null` value to a `n
 
 First method performs rounding to the specified digit after decimal point. For example `#roundTo(2.345, 2)` will return `2.35`, and `#roundTo(2.345, 1)` will return `2.3`. There's a constant field `MAXIMUM_POSSIBLE_DECIMALS` that represents maximum value of the `int` specified into this method.
 
+Second method round specified number to the last significant digit, according to the `#getLastAffectedDecimal` method. Which is useful to get rid of a "rounding error tail". For example, operation `0.7 + 0.1` will return `0.7999999999999999` as a result, but `round(0.7 + 0.1)` will return `0.8`.
+
+These methods don't accept nulls, for it's callers business to think, how exactly to round a `null`.
+
 ------------------------------------------
 #### <span title="Counting">Ngā Tau</span>
 [<img src="http://i.imgur.com/QtMQzJf.jpg" alt="Ngā Tau" width="300">](http://www.maori.cl/learn/numbers.htm)
