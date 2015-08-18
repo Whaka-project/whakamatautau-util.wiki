@@ -6,3 +6,6 @@ Class provides static utility methods to perform simple numerical operations on 
 
 ### General idea
 // TODO
+
+### <span title="Counting">Ngā Tau</span>
+[<img src="http://i.imgur.com/QtMQzJf.jpg" alt="Ngā Tau" width="400">](http://www.maori.cl/learn/numbers.htm)
