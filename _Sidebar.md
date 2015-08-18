@@ -1,0 +1,1 @@
+<img src="http://i.imgur.com/rBWFFc0.jpg" alt="Rākau o te riri" width="200">
