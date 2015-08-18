@@ -1,5 +1,5 @@
 ## <span title="Testing tools">Taputapu whakamātautau</span>
-[![Taiaha](http://i.imgur.com/34m8ss1.jpg)](http://i.imgur.com/34m8ss1.jpg)
+[![Taiaha](http://i.imgur.com/34m8ss1.jpg)](https://en.wikipedia.org/wiki/Taiaha)
 
 |#  |<span title="A weapon">Rākau o te riri</span>      | About
 |---|---------------------|------
