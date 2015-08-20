@@ -101,8 +101,8 @@ It just rethrows the exception contained in the try (if any). But since `Try<R>`
 There's also another similar method: `#onPerformFailThrow(Function<Exception, E>) throws E`  
 This method allows you to convert contained exception (if any) into any another `Throwable`, and then it'll be thrown automatically. Method also declares the same `throws` type, as the result of the specified function.  
 
-So line in the above example: `.onPerformFailDangerous(e -> {throw (IOException) e;});`  
-Can be rewritten as: `.onPerformFailThrow(e -> (IOException) e);`  
+So this line: `.onPerformFailDangerous(e -> {throw (IOException) e;});`  
+Can be replaced: `.onPerformFailThrow(e -> (IOException) e);`  
 Or even better: `.onPerformFailThrow(IOException.class::cast);`  
 
 **Note:** how method call `#onAnyResult` has moved to the first line, comparing to the [`#run`](#run) example. This is no accident. In the previous example method call `#onPerformFail` was safe, and didn't throw any exceptions, but in new example method call `#onPerformFailDangerous` is not safe. All methods are called in the specified order, which means that `#onAnyResult` **will not be called** if it was specified _after_ `#onPerformFailDangerous` that has thrown an exception (or any other method that raised an exception). It is important, since currently it's the only analog of the **finally** block and it cannot be performed after any other potentially failing methods.
