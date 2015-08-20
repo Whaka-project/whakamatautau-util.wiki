@@ -8,10 +8,15 @@
 `Try<R>` allows you to perform **try-catch-finally** operations in a functional manner. Type `<R>` of the class represents a type of the "result value" - an object provided by a dangerous operation, and used throughout the try.
 
 ## Usage
-There're 3 factory methods allowing you to obtain an instance of the `Try`
+There're 3 factory methods allowing you to obtain an instance of the `Try`:
 * [`#run`](#run)
 * [`#perform`](#perform)
 * [`#withResource`](#withResource)
+
+There're also some methods that would be better to know about:
+* [`#onPerformFailCatch`](#onPerformFailCatch)
+* [`#onPerformSuccessTry`](#onPerformSuccessTry)
+* [`#getResult`](#getResult)
 
 =====
 
@@ -137,9 +142,31 @@ Try.withResource(() -> new FileWriter(path), TryTest::writeFile)
 	.onPerformFailThrow(IOException.class::cast);
 ```
 
+Important things to know here are:
+
+1. If resource supplier fails - function never applied, and `Try` is created with the catched exception.
+2. If function fails - resource is closed and `Try` is created with the catched exception.
+3. If function finishes successfully, **but** resource closing fails - successful `Try` with a value is created. It will perform all `onPerformSuccess*` operations, but it will also contain a "suppressed" field - the exception raised by the closing resource. It can be accessed with the `#getSuppressed()` method.
+4. If function fails **and** resource closing fails - failed `Try` will be created with the exception raised **by the failed function**, but it will also contain a "suppressed" field.
+
+=====
+
+### <a name="onPerformFailCatch"></a> `#onPerformFailCatch`
+<img src="http://i.imgur.com/6FH4ZHk.jpg" width="200">
+
+=====
+
+### <a name="onPerformSuccessTry"></a> `#onPerformSuccessTry`
+<img src="http://i.imgur.com/ta8LF6c.jpg" height="200">
+
+=====
+
+### <a name="getResult"></a> `#getResult`
+<img src="http://i.imgur.com/Ls94D6k.jpg" width="300">
+
 -----
 ### <span title="Fishing hook">Mātau</span>
-[<img src="http://i.imgur.com/L67bKqr.jpg" alt="Mātau" width="500">](http://www.teara.govt.nz/en/te-hi-ika-maori-fishing)
+[<img src="http://i.imgur.com/qw7g1UX.jpg" alt="Mātau" width="500">](http://www.teara.govt.nz/en/te-hi-ika-maori-fishing)
 
 [Try.java]: https://github.com/Whaka-project/whakamatautau-util/blob/master/src/main/java/org/whaka/util/Try.java "source: Try.java"
 [whaka.util.function]: https://github.com/Whaka-project/whakamatautau-util/tree/master/src/main/java/org/whaka/util/function "package: org.whaka.util.function"
