@@ -95,10 +95,10 @@ Method `#onPerformSuccess` here will definitely receive a **non-null** value of 
 
 Method '#onPerformFailDangerous' is similar to the `#onPerformFail` - the difference is that it takes an instance of the `DangerousConsumer<Exception, E>` from the [whaka.util.function] package, that allows you to throw exceptions. Method itself will throw the same type of an exception, as specified consumer.
 
-There's another similar method: `#onPerformFailRethrow() throws Exception`  
+There's similar method: `#onPerformFailRethrow() throws Exception`  
 It just rethrows the exception contained in the try (if any). But since `Try<R>` itself isn't parameterized by the type of an error - it operates on generic `Exception` without knowing the specific type. So if you want to throw more specific type, you'll have to use `#onPerformFailDangerous`, like in the example.
 
-There's also another similar method: `#onPerformFailThrow(Function<Exception, E>) throws E`  
+There's also similar method: `#onPerformFailThrow(Function<Exception, E>) throws E`  
 This method allows you to convert contained exception (if any) into any another `Throwable`, and then it'll be thrown automatically. Method also declares the same `throws` type, as the result of the specified function.  
 
 So this line: `.onPerformFailDangerous(e -> {throw (IOException) e;});`  
