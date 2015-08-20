@@ -162,7 +162,7 @@ Important things to know here are:
 =====
 
 ### <a name="getResult"></a> `#getResult`
-<img src="http://i.imgur.com/Ls94D6k.jpg" width="300">
+<img src="http://i.imgur.com/hylcdg3.jpg" height="200">
 
 -----
 ### <span title="Fishing hook">Mātau</span>
