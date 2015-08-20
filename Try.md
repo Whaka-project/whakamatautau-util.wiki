@@ -26,7 +26,7 @@ try {
 }
 ```
 
-Imagine method "writeFile" is declared like this: `void #writeFile() throws IOException`. Them the call to the method might be represented as an instance of the `DangerousRunnable<E>` from the [whaka.util.function] package:
+Imagine method "writeFile" is declared like this: `void #writeFile() throws IOException`. Then the call to the method might be represented as an instance of the `DangerousRunnable<E>` from the [whaka.util.function] package:
 ```
 DangerousRunnable<IOException> writeFile = () -> writeFile();
 ```
@@ -39,20 +39,64 @@ Try<Void> try = Try.run(writeFile);
 Method `#run` safely performs the operation and creates an instance of the `Try<Void>` that either empty, or contains catched exception. (**Note:** result of `#run` is always has type `Void` and contains `null` as value, for runnable operation produces no result.) Instance of `Try` allows you to perform all sorts of operations to operate upon success or fail on an operation. The whole "oldschool" example can be rewritten like this:
 ```
 Try.run(() -> writeFile())
-	.onAnyResult((empty, e) -> closeFile())
 	.onPerformSuccess(empty -> showSuccess())
-	.onPerformFail(Exception::printStackTrace);
+	.onPerformFail(Exception::printStackTrace)
+	.onAnyResult((empty, e) -> closeFile());
 ```
-
-BiConsumer operation specified into the `#onAnyResult` method will be performed in any case, and will recieve both possible result and possible exception (**Note:** one of the arguments will **always** be `null`, for there's no way result and exception might coexist in a single try. But it is also possible that **both** arguments will be `null`, for example in case of successful runnable operation).
 
 Consumer of the same type as try specified into the `#onPerformSuccess` will be performed only in case of a success, and will receive result of the performed operation (**Note:** result might be `null`, for example in case of successful runnable operation).
 
 `Consumer<Exception>` specified into the `#onPerformFail` will be performed inly in case of a fail and will definitely receive an exception.
 
+BiConsumer operation specified into the `#onAnyResult` method will be performed in any case, and will recieve both possible result and possible exception (**Note:** one of the arguments will **always** be `null`, for there's no way result and exception might coexist in a single try. But it is also possible that **both** arguments will be `null`, for example in case of successful runnable operation).
+
 =====
 
 ### <a name="perform"></a> `#perform`
+Static factory method `Try.perform` allows you to perform a dangerous supplier operation in a safe manner. Consider an "oldschool" piece of code liek this:
+```
+File file = null;
+try {
+	file = writeFile();
+	showSuccess(file);
+} finally {
+	closeFile(file);
+}
+```
+
+Imagine method "writeFile" is declared like this: `File #writeFile() throws IOException`. Then the call to the method might be represented as an instance of the `DangerousSupplier<T, E>` from the [whaka.util.function] package:
+```
+DangerousSupplier<File, IOException> writeFile = () -> writeFile();
+```
+
+Then this supplier might be used with the `Try.perform` method:
+```
+Try<File> try = Try.perform(writeFile);
+```
+
+Method `#perform` safely performs the operation and creates an instance of the `Try<T>` (where `<T>` is the return type of the performed supplier) that contains either result of the operation, or catched exception. The whole "oldschool" example can be rewritten like this:
+```
+Try.perform(() -> writeFile())
+	.onAnyResult((file, e) -> closeFile(file))
+	.onPerformSuccess(file -> showSuccess(file))
+	.onPerformFailDangerous(e -> {throw (IOException) e;});
+```
+
+Method `#onPerformSuccess` here will definitely receive a **non-null** value of the type `File`, unless `#writeFile` method returned `null`.
+
+Method '#onPerformFailDangerous' is similar to the `#onPerformFail` - the difference is that it takes an instance of the `DangerousConsumer<Exception, E>` from the [whaka.util.function] package, that allows you to throw exceptions. Method itself will throw the same type of an exception, as specified consumer.
+
+There's another similar method: `#onPerformFailRethrow() throws Exception`  
+It just rethrows the exception contained in the try (if any). But since `Try<R>` itself isn't parameterized by the type of an error - it operates on generic `Exception` without knowing the specific type. So if you want to throw more specific type, you'll have to use `#onPerformFailDangerous`, like in the example.
+
+There's also another similar method: `#onPerformFailThrow(Function<Exception, E>) throws E`  
+This method allows you to convert contained exception (if any) into any another `Throwable`, and then it'll be thrown automatically. Method also declares the same `throws` type, as the result of the specified function.  
+
+So line in the above example: `.onPerformFailDangerous(e -> {throw (IOException) e;});`  
+Can be rewritten as: `.onPerformFailThrow(e -> (IOException) e);`  
+Or even better: `.onPerformFailThrow(IOException.class::cast);`  
+
+**Note:** how method call `#onAnyResult` has moved to the first line, comparing to the [`#run`](#run) example. This is no accident. In the previous example method call `#onPerformFail` was safe, and didn't throw any exceptions, but in new example method call `#onPerformFailDangerous` is not safe. All methods are called in the specified order, which means that `#onAnyResult` **will not be called** if it was specified _after_ `#onPerformFailDangerous` that has thrown an exception (or any other method that raised an exception). It is important, since currently it's the only analog of the **finally** block and it cannot be performed after any other potentially failing methods.
 
 =====
 
