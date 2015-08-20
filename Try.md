@@ -1,3 +1,5 @@
+![Mātau](http://i.imgur.com/tHMscb8.jpg)
+
 ### Source
 * [Try.java]
 * See package [whaka.util.function] for "dangerous functionals"
@@ -14,6 +16,7 @@ There're 3 factory methods allowing you to obtain an instance of the `Try`
 =====
 
 ### <a name="run"></a> `#run`
+![](http://i.imgur.com/Oi1vYrG.jpg)  
 Static factory method `Try.run` allows you to perform a dangerous runnable operation in a safe manner. Consider an "oldschool" piece of code liek this:
 ```
 try {
@@ -53,6 +56,7 @@ BiConsumer operation specified into the `#onAnyResult` method will be performed 
 =====
 
 ### <a name="perform"></a> `#perform`
+![](http://i.imgur.com/RPpw5LS.jpg)  
 Static factory method `Try.perform` allows you to perform a dangerous supplier operation in a safe manner. Consider an "oldschool" piece of code liek this:
 ```
 File file = null;
@@ -101,6 +105,37 @@ Or even better: `.onPerformFailThrow(IOException.class::cast);`
 =====
 
 ### <a name="withResource"></a> `#withResource`
+![](http://i.imgur.com/LnZlfrm.jpg)  
+Static factory method `Try.withResource` allows you to safely perform a dangerous supplier operation that provides some abstract "resource", and then safely perform a function that converts the resourse into a result. Resource then gets automatically closed. Consider an "oldschool" piece of code liek this:
+```
+String path = "";
+try (FileWriter fw = new FileWriter(path)) {
+	File file = TryTest.writeFile(fw);
+	TryTest.showSuccess(file);
+}
+```
+
+Imagine method "writeFile" is declared like this: `File #writeFile(Writer) throws IOException`. Then the call to the method might be represented as an instance of the `DangerousFunction<V, R, E>` from the [whaka.util.function] package:
+```
+DangerousFunction<Writer, File, IOException> writeFile = TryTest::writeFile;
+```
+
+And the file writer might be produced by a supplier:
+```
+DangerousSupplier<IOException> writer = () -> new FileWriter(path);
+```
+
+Then this supplier might be used with the `Try.withResource` method:
+```
+Try<File> try = Try.withResource(writer, writeFile);
+```
+
+Method `#withResource` safely performs the supplier, and then (in case of success) applies the function to the supplied resource, and creates an instance of the `Try<T>` (where `<T>` is the return type of the applied function) that contains either result of the operation, or catched exception. Resource then gets automatically closed (resource has to implement `AutoCloseable`). The whole "oldschool" example can be rewritten like this:
+```
+Try.withResource(() -> new FileWriter(path), TryTest::writeFile)
+	.onPerformSuccess(file -> showSuccess(file))
+	.onPerformFailThrow(IOException.class::cast);
+```
 
 -----
 ### <span title="Fishing hook">Mātau</span>
