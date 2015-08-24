@@ -152,7 +152,43 @@ Important things to know here are:
 =====
 
 ### <a name="onPerformFailCatch"></a> `#onPerformFailCatch`
-<img src="http://i.imgur.com/6FH4ZHk.jpg" width="200">
+<img src="http://i.imgur.com/6FH4ZHk.jpg" width="200">  
+Method `Try.onPerformFailCatch` allows you to simulate multiple **catch** operations. Consider an "oldschool" piece of code liek this:
+```
+try {
+	writeFile();
+	showSuccess();
+} catch (FileNotFoundException e) {
+	processNoFile(e);
+} catch (UnsupportedEncodingException e) {
+	processEncoding(e);
+}
+```
+
+Imagine method "processNoFile" is declared like this: `void processNoFile(FileNotFoundException e)`, and method "processEncoding" is declared like this: `void processEncoding(UnsupportedEncodingException e)`. Then the calls to methods might be represented as instances of the `DangerousConsumer<V, RuntimeException>` from the [whaka.util.function] package:
+```
+DangerousConsumer<FileNotFoundException, RuntimeException> fnfe = TryTest::processNoFile;
+DangerousConsumer<UnsupportedEncodingException, RuntimeException> uee= TryTest::processEncoding;
+```
+
+Then these consumers might be used with the `Try.onPerformFailCatch` method:
+```
+Try.run(TryTest::writeFile)
+	.onPerformFailCatch(FileNotFoundException.class, fnfe)
+	.onPerformFailCatch(UnsupportedEncodingException.class, uee);
+```
+
+If "try" has failed and contained exception is instance of the specified class - method will execute specified consumer. **Note:** the first _successful_ call to the method (the one that matched the exception and executed the specified consumer) will mark the whole instance of the "try" as _caught_. Once _caught_ instance will ignore any additional calls to the `#onPerformFailCatch`. The whole example might be rewritten like this:
+```
+Try.run(TryTest::writeFile)
+	.onPerformSuccess(empty -> showSuccess())
+	.onPerformFailCatch(FileNotFoundException.class, TryTest::processNoFile)
+	.onPerformFailCatch(UnsupportedEncodingException.class, TryTest::processEncoding)
+	.onPerformFailCatch(IOException.class, e -> {throw e;});
+```
+If initial try in this example will raise an instance of the `FileNotFoundException` or `UnsupportedEncodingException` - then last "catch" for `IOException` **will be ignored**, even though both of these exceptions are instances of the `IOException`.
+
+**Note:** _caught_ state might be checked with the `#isCaught` method.
 
 =====
 
