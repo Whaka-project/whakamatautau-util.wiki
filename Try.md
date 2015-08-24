@@ -15,6 +15,7 @@ There're 3 factory methods allowing you to obtain an instance of the `Try`:
 
 There're also some methods that would be better to know about:
 * [`#onPerformFailCatch`](#onPerformFailCatch)
+* [`#assertFail`](#assertFail)
 * [`#onPerformSuccessTry`](#onPerformSuccessTry)
 * [`#getResult`](#getResult)
 
@@ -189,6 +190,11 @@ Try.run(TryTest::writeFile)
 If initial try in this example will raise an instance of the `FileNotFoundException` or `UnsupportedEncodingException` - then last "catch" for `IOException` **will be ignored**, even though both of these exceptions are instances of the `IOException`.
 
 **Note:** _caught_ state might be checked with the `#isCaught` method.
+
+=====
+
+### <a name="assertFail"></a> `#assertFail`
+<img src="http://i.imgur.com/UuPw3iy.png" height="200">
 
 =====
 
